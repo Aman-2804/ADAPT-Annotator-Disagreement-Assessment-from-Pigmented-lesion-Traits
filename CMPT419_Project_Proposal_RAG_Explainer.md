@@ -5,9 +5,7 @@ Build a case-based medical image diagnosis assistant that predicts a condition f
 Evaluate whether retrieval-grounded explanations improve trustworthiness while maintaining strong classification performance.
 
 ## 2. Why I Chose This Project (~3 short bullets)
-- I want a project that combines biomedical imaging with practical explainability, not only raw prediction accuracy.
-- I am interested in modern multimodal AI systems (embeddings, vector search, LLM/VLM prompting) and want to implement an end-to-end pipeline.
-- This approach mirrors clinical reasoning (compare with prior similar cases), so it has strong applied motivation and research value.
+
 
 ## 3. Dataset
 **Primary dataset:** HAM10000 (dermoscopic skin lesion images)

@@ -4,7 +4,7 @@
 Build a reproducible deep-learning pipeline for **3D glioma sub-region segmentation** (WT, TC, ET) from multi-modal brain MRI.
 Evaluate performance with clinically relevant metrics (Dice, HD95, sensitivity, specificity) and report volumetric error analysis.
 
-## 2. Why we Chose This Project (~3 short bullets)
+## 2. Why We Chose This Project (~3 short bullets)
 
 ## 3. Dataset
 **Dataset:** RSNA-ASNR-MICCAI BraTS 2021 (Task 1: tumor sub-region segmentation)
