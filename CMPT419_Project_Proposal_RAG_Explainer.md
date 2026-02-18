@@ -4,7 +4,7 @@
 Build a case-based medical image diagnosis assistant that predicts a condition from an input image and explains the decision using retrieved similar annotated cases.  
 Evaluate whether retrieval-grounded explanations improve trustworthiness while maintaining strong classification performance.
 
-## 2. Why I Chose This Project (~3 short bullets)
+## 2. Why We Chose This Project (~3 short bullets)
 
 
 ## 3. Dataset

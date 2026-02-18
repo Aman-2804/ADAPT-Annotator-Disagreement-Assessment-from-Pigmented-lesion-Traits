@@ -1,20 +1,21 @@
 # CMPT 419 Project Proposal (Causal Counterfactual Diffusion for Disease Progression)
 
 ## 1. Main Goal (max 2 lines)
-Build a conditional generative model that produces **patient-specific counterfactual MRI scans** where disease severity changes while anatomy stays consistent.  
-Test whether the model can simulate progression/regression scenarios (for example, larger tumor or treatment response) with clinically coherent outputs.
+Build a **2D slice-based conditional diffusion model** that produces patient-specific counterfactual brain MRI slices where disease severity changes while anatomy stays consistent.  
+Test whether 2D counterfactual editing can produce controllable and clinically coherent progression/regression scenarios.
 
 ## 2. Why We Chose This Project (~3 short bullets)
+
 
 ## 3. Dataset
 **Primary dataset:** RSNA-ASNR-MICCAI BraTS 2021 (brain glioma MRI)
 
 - **Samples:** 2,000 total subjects in the benchmark; reported split is **1,251 train / 219 validation / 570 test**.
 - **Classes / annotations:** voxel-level tumor annotations (labels used to derive WT/TC/ET regions); radiogenomic benchmark metadata available in BraTS challenge context.
-- **Dimensionality:** 3D volumes (`.nii.gz`).
+- **Dimensionality:** source data are 3D volumes (`.nii.gz`), but our model input/output will be **2D axial slices** (slice-based training).
 - **Modality:** multi-modal MRI with **T1, T1ce, T2, FLAIR** per case.
 - **What is imaged:** brain tumors (glioma).
-- **How used here:** learn anatomy-related and disease-related latent factors, then condition diffusion generation on edited disease factors.
+- **How used here:** convert each 3D case into curated 2D slices; learn anatomy-related and disease-related factors, then condition diffusion generation on edited disease factors per slice.
 - **URL(s):**
   - Challenge page: https://www.med.upenn.edu/cbica/brats2021/
   - Benchmark paper: https://arxiv.org/abs/2107.02314
@@ -33,13 +34,13 @@ Test whether the model can simulate progression/regression scenarios (for exampl
    https://arxiv.org/abs/2102.11107
 
 ## 5. Methods / Techniques and Why (~3 short bullets)
-- **Disentangled representation learning:** encode each scan into two latent variables, one primarily for anatomy and one for disease burden/severity, so disease can be intervened on while preserving patient structure.
-- **Conditional diffusion generation:** train a diffusion model to reconstruct/generate scans from `(anatomy_code, disease_code)` and then perform interventions such as `do(disease = higher tumor burden)`.
-- **Counterfactual control + constraints:** apply losses/regularizers so edited outputs preserve anatomy while changing targeted disease metrics (for example tumor volume or enhancement proportion).
+- **2D conditional diffusion (main model):** train a U-Net diffusion model on axial slices conditioned on disease attributes (for example WT/ET burden bins) because 2D training is feasible with course-level compute.
+- **Disentangled conditioning:** represent anatomy context and disease severity separately so we can edit disease-related factors while preserving patient-specific structure in each slice.
+- **Counterfactual control + constraints:** apply anatomy-preservation and lesion-control losses so edited outputs shift targeted disease metrics while limiting off-target anatomical changes.
 
 ## 6. Anticipated Results and Presentation (with made-up numbers)
 ### 6.1 Planned Result Artifacts
-- Counterfactual progression panels per patient (original scan, regressed disease, progressed disease).
+- 2D counterfactual slice panels per patient (original slice, regressed disease, progressed disease).
 - Quantitative table for realism and controllability.
 - Anatomy-preservation vs disease-change tradeoff plot.
 
@@ -62,14 +63,20 @@ Test whether the model can simulate progression/regression scenarios (for exampl
 | `do(disease=minimal)` | near-absence of lesion | 76% cases near-zero ET |
 
 ### 6.3 Self-Explanatory Figure Sketch
-**Figure 1. Patient-specific counterfactual MRI editing.**
-- **Columns:** (A) original FLAIR/T1ce, (B) generated regression counterfactual, (C) generated progression counterfactual, (D) tumor mask overlays, (E) quantitative deltas (volume, ET ratio).
-- **Rows:** three representative patients with different baseline tumor burden.
-- **Caption includes:** anatomy preservation score, tumor volume change, and intervention setting.
+**Figure 1. Patient-specific 2D counterfactual MRI editing.**
+- **Columns:** (A) original FLAIR/T1ce slice, (B) generated regression counterfactual slice, (C) generated progression counterfactual slice, (D) tumor mask overlays, (E) quantitative deltas (area, ET ratio).
+- **Rows:** representative slices from three patients with different baseline tumor burden.
+- **Caption includes:** anatomy preservation score, lesion area change, and intervention setting.
 
 ---
 
 ## Scope and Feasibility Notes
-- **Primary ambitious track:** 3D latent encoder + conditional diffusion on BraTS.
-- **Minimal feasible track (if compute is limited):** 2D slice-based conditional diffusion with tumor-size-guided disease editing.
-- **Main baseline:** standard conditional diffusion without disentangled anatomy/disease codes; compare controllability and anatomy preservation.
+- **Committed scope for this course project:** 2D slice-based conditional diffusion on BraTS-derived axial slices.
+- **Main baseline:** standard 2D conditional diffusion without disentangled anatomy/disease codes; compare controllability and anatomy preservation.
+- **Stretch goal (only if time/compute allows):** lightweight 2.5D context conditioning (neighboring slices).
+
+## Limitations (Explicit)
+- **No longitudinal ground truth per patient:** BraTS 2021 provides one scan per subject, so we cannot validate true future progression/regression trajectories.
+- **Counterfactual, not forecasting:** outputs represent structural what-if edits under modeling assumptions, not clinically validated predictions of actual patient outcomes.
+- **2D modeling tradeoff:** slice-based training is feasible but may miss full 3D spatial consistency across adjacent slices.
+- **Domain limitation:** results are specific to glioma MRI data and may not generalize to other diseases, scanners, or institutions without additional adaptation.
