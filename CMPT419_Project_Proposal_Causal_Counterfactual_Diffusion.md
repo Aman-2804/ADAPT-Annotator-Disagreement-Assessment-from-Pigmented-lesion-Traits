@@ -5,7 +5,9 @@ Build a **2D slice-based conditional diffusion model** that produces patient-spe
 Test whether 2D counterfactual editing can produce controllable and clinically coherent progression/regression scenarios.
 
 ## 2. Why We Chose This Project (~3 short bullets)
-
+- We wanted an ambitious project with a tangible outcome. Creating a diffusion model lets us see our work in action.
+- The BraTS dataset is readily availble and accessible to us for training. Using this dataset allows for less friction in the completion of our project.
+- It provides a unique opportunity at the intersection of generation and interpretation of medical data. It is cool to see there is real world implications for image generation instead of just being a party trick.
 
 ## 3. Dataset
 **Primary dataset:** RSNA-ASNR-MICCAI BraTS 2021 (brain glioma MRI)
