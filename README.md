@@ -109,6 +109,12 @@ Expected data assumptions from the proposal:
 
 Data will be stored locally and should not be committed to git.
 
+The local dataset contract is documented in [docs/dataset_manifest.md](./docs/dataset_manifest.md). Validate a local dataset layout with:
+
+```bash
+python scripts/validate_dataset_manifest.py --dataset-root data
+```
+
 <a name="guide"></a>
 ## 4. Guidance
 
