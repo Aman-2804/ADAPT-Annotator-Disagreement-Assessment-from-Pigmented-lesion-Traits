@@ -83,12 +83,13 @@ Update this section once `requirements.yml` contains the actual tested environme
 <a name="repro"></a>
 ## 3. Reproducing this project
 
-Full reproduction is not available yet because the following pieces are still in progress:
+Full end-to-end reproduction is not available yet because several core pieces are still in progress. Current status:
 
-- dataset manifest and local data layout,
-- dataloaders and preprocessing,
-- baseline and CNN training code,
-- evaluation scripts and saved metrics.
+- dataset manifest and local data layout: available,
+- dataloaders and preprocessing: in progress,
+- baseline code: available (constant + lightweight regression),
+- CNN training code: in progress,
+- evaluation scripts and saved metrics for full model runs: in progress.
 
 Planned reproduction workflow:
 
@@ -99,6 +100,18 @@ conda env create -f requirements.yml
 conda activate adapt
 python -m src.run
 ```
+
+Current baseline command:
+
+```bash
+python -m src.run baselines --dataset-root data --output-dir artifacts/baselines
+```
+
+Baseline outputs:
+
+- `artifacts/baselines/baseline_metrics.json`: split-wise MSE, MAE, RMSE, and Pearson correlation for each baseline.
+- `artifacts/baselines/predictions_constant_mean_<split>.csv`: per-image predictions for constant baseline.
+- `artifacts/baselines/predictions_linear_filesize_regression_<split>.csv`: per-image predictions for linear regression baseline.
 
 Expected data assumptions from the proposal:
 
