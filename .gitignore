@@ -185,3 +185,14 @@ artifacts/
 # Local datasets
 data/
 datasets/
+raw_data/
+processed_data/
+
+# Experiment notebooks and reports
+notebooks/.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# Training logs and caches
+logs/
+tensorboard/
+*.tmp
