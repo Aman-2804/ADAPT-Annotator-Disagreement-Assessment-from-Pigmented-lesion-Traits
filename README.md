@@ -5,7 +5,7 @@ ADAPT estimates expected inter-annotator Dice agreement for skin lesion images b
 
 ## Important Links
 
-| [Timesheet](TBD) | [Slack channel](TBD) | [Project report](TBD) |
+| [Timesheet](https://1sfu-my.sharepoint.com/:x:/g/personal/hamarneh_sfu_ca/IQAwDBBvbGpdT52UPKvD1LuQAZXBZ11efwcu8i4n4XwBwKw?e=XwOeBo) | [Slack channel](https://cmpt419spring2026.slack.com/archives/C0AAA2MRJ5A) | [Project report](https://www.overleaf.com/5868788237hghbqbrhgzqr#6317e3) |
 |-----------|---------------|-------------------------|
 
 - Timesheet: add the team timesheet link once it is finalized.
