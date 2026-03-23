@@ -31,7 +31,15 @@ def _write_split_csv(path: Path, rows: list[dict[str, str]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(
             handle,
-            fieldnames=["image_id", "image_path", "dice_score_mean"],
+            fieldnames=[
+                "image",
+                "dice_score_mean",
+                "num_masks",
+                "malignancy",
+                "has_more_than_two_annots",
+                "is_malignant",
+                "dice_range",
+            ],
         )
         writer.writeheader()
         writer.writerows(rows)
@@ -56,9 +64,13 @@ def build_fixture(dataset_root: Path) -> None:
             _write_image(images_dir / image_name, color)
             rows.append(
                 {
-                    "image_id": f"{split}_{index}",
-                    "image_path": f"images/{image_name}",
+                    "image": image_name,
                     "dice_score_mean": f"{0.2 * index:.2f}",
+                    "num_masks": str(index + 1),
+                    "malignancy": "benign" if index % 2 else "malignant",
+                    "has_more_than_two_annots": "False" if index == 1 else "True",
+                    "is_malignant": "False" if index % 2 else "True",
+                    "dice_range": "low" if index == 1 else "medium",
                 }
             )
         _write_split_csv(partitions_dir / f"{split}.csv", rows)

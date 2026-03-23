@@ -8,5 +8,7 @@ dependencies:
   - pandas>=2.0
   - pillow>=10.0
   - matplotlib>=3.8
+  - jpeg
+  - libpng
   - pytorch>=2.1
   - torchvision>=0.16
