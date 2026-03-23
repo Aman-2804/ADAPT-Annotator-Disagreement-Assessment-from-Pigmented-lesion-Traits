@@ -120,10 +120,10 @@ Convert the template repository into a project-ready workspace with clear standa
 This should be treated as a blocking setup task for the rest of the team."
 
 write_body "$TMP_DIR/02.md" "# Summary
-Document how the ISIC dataset and split CSVs should be organized locally and create a reproducible dataset manifest plan.
+Document how the ISIC dataset and split CSVs should be organized locally and create a reproducible partition manifest plan.
 
 ## Deliverables
-- Expected directory layout for images and metadata files.
+- Expected directory layout for images and partition files.
 - Notes on the required columns for train/validation/test CSV files.
 - Validation checks for missing images, bad paths, or missing targets.
 - Setup notes that can be folded into the README later.
@@ -313,7 +313,7 @@ echo "Creating issues..."
 ISSUE_URLS=()
 
 ISSUE_URLS+=("$(create_issue "Repository bootstrap and project standards" "$MITCH" "area:setup,priority:high,type:task" "$TMP_DIR/01.md")")
-ISSUE_URLS+=("$(create_issue "Dataset access and metadata manifest" "$AMAN" "area:data,priority:high,type:task" "$TMP_DIR/02.md")")
+ISSUE_URLS+=("$(create_issue "Dataset access and partition manifest" "$AMAN" "area:data,priority:high,type:task" "$TMP_DIR/02.md")")
 ISSUE_URLS+=("$(create_issue "Data loading and preprocessing pipeline" "$MATTHEW" "area:data,priority:high,type:task" "$TMP_DIR/03.md")")
 ISSUE_URLS+=("$(create_issue "Exploratory data analysis and target distribution audit" "$JAKE" "area:analysis,priority:medium,type:task" "$TMP_DIR/04.md")")
 ISSUE_URLS+=("$(create_issue "Constant baseline and lightweight regression baselines" "$BAHADIR" "area:modeling,priority:high,type:task" "$TMP_DIR/05.md")")

@@ -55,5 +55,5 @@ val                   10.00             24.17        65.83
 
 ## Saved Figures
 
-- `src\analysis_distribution_audit\figures\dice_score_histograms_by_split.png`
-- `src\analysis_distribution_audit\figures\dice_score_density_comparison.png`
+- `src/analysis_distribution_audit/figures/dice_score_histograms_by_split.png`
+- `src/analysis_distribution_audit/figures/dice_score_density_comparison.png`

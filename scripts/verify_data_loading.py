@@ -39,9 +39,9 @@ def _write_split_csv(path: Path, rows: list[dict[str, str]]) -> None:
 
 def build_fixture(dataset_root: Path) -> None:
     images_dir = dataset_root / "images"
-    metadata_dir = dataset_root / "metadata"
+    partitions_dir = dataset_root / "partitions"
     images_dir.mkdir(parents=True, exist_ok=True)
-    metadata_dir.mkdir(parents=True, exist_ok=True)
+    partitions_dir.mkdir(parents=True, exist_ok=True)
 
     colors = {
         "train": [(255, 0, 0), (0, 255, 0)],
@@ -61,7 +61,7 @@ def build_fixture(dataset_root: Path) -> None:
                     "dice_score_mean": f"{0.2 * index:.2f}",
                 }
             )
-        _write_split_csv(metadata_dir / f"{split}.csv", rows)
+        _write_split_csv(partitions_dir / f"{split}.csv", rows)
 
 
 def main() -> int:

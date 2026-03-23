@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document defines the local dataset contract for ADAPT. The dataset is not committed to git, so every collaborator needs the same directory layout and split-file schema to avoid one-off loader logic.
+This document defines the local dataset contract for ADAPT. The dataset is not committed to git, so every collaborator should use the same directory layout and split-file schema.
 
 ## Expected Local Layout
 
@@ -13,7 +13,7 @@ data/
 ├── images/
 │   ├── <image files>
 │   └── ...
-└── metadata/
+└── partitions/
     ├── train.csv
     ├── val.csv
     └── test.csv
@@ -23,16 +23,16 @@ Notes:
 
 - `data/` is ignored by git and is intended for local-only storage.
 - `images/` contains the dermoscopic RGB images used as model input.
-- `metadata/` contains one CSV per split.
+- `partitions/` contains one CSV per split.
 - Image paths in the CSVs should be relative to the dataset root, for example `images/ISIC_0000001.jpg`.
 
 ## Split Files
 
 The project expects three split manifests:
 
-- `data/metadata/train.csv`
-- `data/metadata/val.csv`
-- `data/metadata/test.csv`
+- `data/partitions/train.csv`
+- `data/partitions/val.csv`
+- `data/partitions/test.csv`
 
 Each file should contain one row per image.
 
@@ -45,8 +45,6 @@ Each split CSV must include these columns:
 | `image_id` | string | Stable image identifier, typically the ISIC ID |
 | `image_path` | string | Relative path from dataset root to the image file |
 | `dice_score_mean` | float | Mean inter-annotator Dice score in `[0, 1]` |
-
-These three columns are the minimum contract needed for the later dataloader and evaluation issues.
 
 ## Optional Columns
 
@@ -70,7 +68,7 @@ ISIC_0000002,images/ISIC_0000002.jpg,0.4178,5
 
 ## Validation Rules
 
-Before training code is written, collaborators should validate the local dataset against the following rules:
+Before training, validate the local dataset against the following rules:
 
 1. All three split CSV files exist.
 2. Each split CSV includes the required columns.
@@ -105,9 +103,3 @@ python scripts/validate_dataset_manifest.py --dataset-root /path/to/project-data
 ```
 
 The script checks the split files, required columns, score format, uniqueness, and file existence.
-
-## Relationship to Later Issues
-
-- This issue defines the file contract.
-- The dataloader issue should consume this contract rather than inventing a new one.
-- The README should point to this document until full reproduction commands are available.

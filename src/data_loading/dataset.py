@@ -5,7 +5,7 @@ The loader follows the dataset contract in docs/dataset_manifest.md:
 
 data/
 ├── images/
-└── metadata/
+└── partitions/
     ├── train.csv
     ├── val.csv
     └── test.csv
@@ -116,11 +116,11 @@ def resolve_dataset_layout(dataset_root: str | Path) -> dict[str, Path]:
     """Resolve the documented ADAPT dataset layout from a dataset root."""
 
     root = Path(dataset_root)
-    metadata_dir = root / "metadata"
+    partitions_dir = root / "partitions"
     split_paths = {
-        "train": metadata_dir / "train.csv",
-        "val": metadata_dir / "val.csv",
-        "test": metadata_dir / "test.csv",
+        "train": partitions_dir / "train.csv",
+        "val": partitions_dir / "val.csv",
+        "test": partitions_dir / "test.csv",
     }
 
     missing_paths = [str(path) for path in split_paths.values() if not path.is_file()]
@@ -209,7 +209,7 @@ def _parse_args() -> argparse.Namespace:
         "--dataset-root",
         type=Path,
         required=True,
-        help="Path to the dataset root that contains images/ and metadata/.",
+        help="Path to the dataset root that contains images/ and partitions/.",
     )
     parser.add_argument("--size", type=int, default=224, help="Square image size.")
     parser.add_argument("--batch-size", type=int, default=4, help="Smoke-test batch size.")

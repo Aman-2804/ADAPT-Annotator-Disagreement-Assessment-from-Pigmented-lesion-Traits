@@ -20,7 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--dataset-root",
         type=Path,
         required=True,
-        help="Path to dataset root containing metadata/ and images/.",
+        help="Path to dataset root containing partitions/ and images/.",
     )
     baselines_parser.add_argument(
         "--output-dir",

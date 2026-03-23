@@ -41,7 +41,7 @@ def _resolve_dataset_path(dataset_root: Path, relative_path: str, split_path: Pa
 
 
 def load_split_rows(dataset_root: Path, split_name: str) -> list[SplitRow]:
-    split_path = dataset_root / "metadata" / f"{split_name}.csv"
+    split_path = dataset_root / "partitions" / f"{split_name}.csv"
     if not split_path.exists():
         raise FileNotFoundError(f"Missing split file: {split_path}")
 
@@ -118,7 +118,7 @@ def _row_features(row: SplitRow, dataset_root: Path) -> np.ndarray:
     full_path = _resolve_dataset_path(
         dataset_root=dataset_root,
         relative_path=row.image_path,
-        split_path=dataset_root / "metadata",
+        split_path=dataset_root / "partitions",
     )
     if not full_path.exists():
         raise FileNotFoundError(f"Missing image file referenced by split: {full_path}")

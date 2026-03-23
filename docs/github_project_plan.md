@@ -65,7 +65,7 @@ These assignments are based on contributor identities visible in local git histo
   - source/data/docs structure is documented,
   - teammates can start work without guessing file locations.
 
-### 2. Dataset access and metadata manifest
+### 2. Dataset access and partition manifest
 
 - **Owner:** `Aman-2804`
 - **Labels:** `area:data`, `type:task`, `priority:high`

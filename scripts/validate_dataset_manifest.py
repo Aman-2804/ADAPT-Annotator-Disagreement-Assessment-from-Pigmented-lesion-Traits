@@ -22,7 +22,7 @@ def parse_args() -> argparse.Namespace:
         "--dataset-root",
         type=Path,
         required=True,
-        help="Path to the dataset root that contains images/ and metadata/.",
+        help="Path to the dataset root that contains images/ and partitions/.",
     )
     return parser.parse_args()
 
@@ -102,22 +102,22 @@ def validate_split(dataset_root: Path, split_path: Path) -> list[str]:
 def main() -> int:
     args = parse_args()
     dataset_root = args.dataset_root.resolve()
-    metadata_dir = dataset_root / "metadata"
+    partitions_dir = dataset_root / "partitions"
 
     if not dataset_root.exists():
         print(f"Dataset root does not exist: {dataset_root}", file=sys.stderr)
         return 1
 
-    if not metadata_dir.exists():
+    if not partitions_dir.exists():
         print(
-            f"Expected metadata directory is missing: {metadata_dir}",
+            f"Expected partitions directory is missing: {partitions_dir}",
             file=sys.stderr,
         )
         return 1
 
     all_errors: list[str] = []
     for split_name in SPLIT_FILES:
-        all_errors.extend(validate_split(dataset_root, metadata_dir / split_name))
+        all_errors.extend(validate_split(dataset_root, partitions_dir / split_name))
 
     if all_errors:
         print("Dataset manifest validation failed:", file=sys.stderr)

@@ -1,26 +1,24 @@
 # data_loading
 
 Reusable data-loading and training layer for ADAPT image regression.
-Predicts `dice_score_mean` (annotator agreement, range `[0, 1]`) from dermoscopy images.
-
----
+It predicts `dice_score_mean` in `[0, 1]` from dermoscopy images.
 
 ## Structure
 
-```
+```text
 src/data_loading/
-├── dataset.py        # Dataset class, transforms, DataLoader helpers, smoke test
-├── model.py          # Pretrained backbone fine-tuning for regression
-├── train.py          # Training loop, evaluation, hyperparameter search
-├── requirements.txt
+├── dataset.py
+├── model.py
+├── train.py
+└── requirements.txt
 ```
 
 Documented local dataset layout:
 
-```
+```text
 data/
 ├── images/
-└── metadata/
+└── partitions/
     ├── train.csv
     ├── val.csv
     └── test.csv
@@ -28,37 +26,35 @@ data/
 
 Required CSV columns: `image_id`, `image_path`, `dice_score_mean`
 
----
-
 ## Setup
 
+Use the repository Conda environment from the project root:
+
 ```bash
-pip install -r requirements.txt
+conda env create -f requirements.yml
+conda activate adapt
 ```
 
----
+`src/data_loading/requirements.txt` remains as a minimal dependency reference for this module, but the primary project setup is `requirements.yml`.
 
 ## Usage
 
-All commands should be run from the repository root unless you intentionally want
-to execute the module files directly.
+All commands below should be run from the repository root.
 
-### Smoke test
-Verifies that batches load correctly from all three splits before training.
+Smoke test:
 
 ```bash
 python -m src.data_loading.dataset --dataset-root data
 ```
 
-### Synthetic verification
-Creates a temporary fixture that matches the manifest contract and confirms one
-batch can be loaded from each split without requiring the real dataset.
+Synthetic verification:
 
 ```bash
 python scripts/verify_data_loading.py
 ```
 
-### Train
+Train:
+
 ```bash
 python -m src.data_loading.train \
   --dataset-root data \
@@ -66,10 +62,7 @@ python -m src.data_loading.train \
   --epochs 30
 ```
 
-Supported backbones: `resnet18`, `resnet50`, `efficientnet_b0`, `efficientnet_b2`, `convnext_tiny`, `vit_b_16`
-
-### Hyperparameter search
-Runs random search over backbone, learning rate, dropout, and loss alpha. Ranks trials by best val MSE.
+Hyperparameter search:
 
 ```bash
 python -m src.data_loading.train \
@@ -77,28 +70,17 @@ python -m src.data_loading.train \
   --search --n_trials 12
 ```
 
----
+Supported backbones: `resnet18`, `resnet50`, `efficientnet_b0`, `efficientnet_b2`, `convnext_tiny`, `vit_b_16`
 
-## Key options
+## Key Options
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--dataset-root` | required | Dataset root containing `images/` and `metadata/` |
+| `--dataset-root` | required | Dataset root containing `images/` and `partitions/` |
 | `--backbone` | `resnet50` | Backbone architecture |
 | `--epochs` | `30` | Max training epochs |
 | `--batch_size` | `32` | Batch size |
-| `--lr` | `3e-4` | Learning rate (full fine-tune phase) |
+| `--lr` | `3e-4` | Learning rate for full fine-tuning |
 | `--dropout` | `0.3` | Dropout before final linear layer |
-| `--alpha` | `0.5` | MSE weight in `α·MSE + (1-α)·MAE` loss |
+| `--alpha` | `0.5` | MSE weight in `alpha * MSE + (1 - alpha) * MAE` |
 | `--n_trials` | `12` | Number of trials for `--search` |
-
----
-
-## Baseline results (ResNet50, 30 epochs)
-
-| Metric | Score |
-|--------|-------|
-| Test MSE | 0.0283 |
-| Test MAE | 0.1075 |
-
-Training uses a 3-epoch head-only warm-up followed by full fine-tuning with cosine LR decay and early stopping (patience=8) on val MSE.
