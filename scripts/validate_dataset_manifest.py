@@ -10,7 +10,15 @@ import sys
 from pathlib import Path
 
 
-REQUIRED_COLUMNS = ("image_id", "image_path", "dice_score_mean")
+REQUIRED_COLUMNS = (
+    "image",
+    "dice_score_mean",
+    "num_masks",
+    "malignancy",
+    "has_more_than_two_annots",
+    "is_malignant",
+    "dice_range",
+)
 SPLIT_FILES = ("train.csv", "val.csv", "test.csv")
 
 
@@ -54,32 +62,32 @@ def validate_split(dataset_root: Path, split_path: Path) -> list[str]:
     seen_ids: set[str] = set()
 
     for index, row in enumerate(rows, start=2):
-        image_id = (row.get("image_id") or "").strip()
-        image_path_value = (row.get("image_path") or "").strip()
+        image_name = (row.get("image") or "").strip()
+        image_id = Path(image_name).stem if image_name else ""
+        image_path_value = f"images/{image_name}" if image_name else ""
         dice_value = (row.get("dice_score_mean") or "").strip()
         row_prefix = f"{split_path.name}:{index}"
 
+        if not image_name:
+            errors.append(f"{row_prefix} has a blank image")
         if not image_id:
-            errors.append(f"{row_prefix} has a blank image_id")
+            errors.append(f"{row_prefix} has an invalid image filename")
         elif image_id in seen_ids:
             errors.append(f"{row_prefix} duplicates image_id {image_id}")
         else:
             seen_ids.add(image_id)
 
-        if not image_path_value:
-            errors.append(f"{row_prefix} has a blank image_path")
+        image_path = Path(image_path_value)
+        if image_path.is_absolute():
+            errors.append(
+                f"{row_prefix} uses an absolute image path; expected a filename in the image column"
+            )
         else:
-            image_path = Path(image_path_value)
-            if image_path.is_absolute():
+            resolved_image_path = dataset_root / image_path
+            if not resolved_image_path.exists():
                 errors.append(
-                    f"{row_prefix} uses an absolute image_path; expected a path relative to the dataset root"
+                    f"{row_prefix} references a missing file: {resolved_image_path}"
                 )
-            else:
-                resolved_image_path = dataset_root / image_path
-                if not resolved_image_path.exists():
-                    errors.append(
-                        f"{row_prefix} references a missing file: {resolved_image_path}"
-                    )
 
         if not dice_value:
             errors.append(f"{row_prefix} has a blank dice_score_mean")

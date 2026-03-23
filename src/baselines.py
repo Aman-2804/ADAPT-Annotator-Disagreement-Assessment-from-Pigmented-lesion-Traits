@@ -19,7 +19,7 @@ class SplitRow:
     num_annotations: float | None
 
 
-REQUIRED_COLUMNS = ("image_id", "image_path", "dice_score_mean")
+REQUIRED_COLUMNS = ("image", "dice_score_mean")
 SPLITS = ("train", "val", "test")
 
 
@@ -56,10 +56,10 @@ def load_split_rows(dataset_root: Path, split_name: str) -> list[SplitRow]:
                     f"{split_path} missing required column '{column}'. "
                     f"Found columns: {fieldnames}"
                 )
-
         for line_number, row in enumerate(reader, start=2):
-            image_id = (row.get("image_id") or "").strip()
-            image_path = (row.get("image_path") or "").strip()
+            image_name = (row.get("image") or "").strip()
+            image_id = Path(image_name).stem if image_name else ""
+            image_path = f"images/{image_name}" if image_name else ""
             target_raw = (row.get("dice_score_mean") or "").strip()
             if not image_id or not image_path or not target_raw:
                 raise ValueError(f"{split_path}:{line_number} has blank required values")

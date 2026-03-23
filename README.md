@@ -60,11 +60,18 @@ data/
     └── test.csv
 ```
 
-Required CSV columns:
+Required partition CSV columns:
 
-- `image_id`
-- `image_path`
+- `image`
 - `dice_score_mean`
+- `num_masks`
+- `malignancy`
+- `has_more_than_two_annots`
+- `is_malignant`
+- `dice_range`
+
+The code derives `image_id` from the filename stem and assumes each file lives
+under `data/images/`.
 
 See [docs/dataset_manifest.md](./docs/dataset_manifest.md) for the full contract.
 

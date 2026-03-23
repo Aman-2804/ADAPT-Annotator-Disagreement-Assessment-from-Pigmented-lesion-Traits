@@ -25,7 +25,10 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
 
-REQUIRED_COLUMNS = ("image_id", "image_path", "dice_score_mean")
+REQUIRED_COLUMNS = ("image", "dice_score_mean")
+IMAGE_ID_COLUMN = "image_id"
+IMAGE_PATH_COLUMN = "image_path"
+IMAGE_FILENAME_COLUMN = "image"
 SPLIT_FILES = ("train.csv", "val.csv", "test.csv")
 
 _IMAGENET_MEAN = [0.485, 0.456, 0.406]
@@ -45,14 +48,15 @@ class ISICRegressionDataset(Dataset):
         self.transform = transform
 
         df = pd.read_csv(csv_path)
+        df = _normalize_split_dataframe(df)
         missing_columns = [column for column in REQUIRED_COLUMNS if column not in df.columns]
         if missing_columns:
             raise ValueError(
                 f"{csv_path} is missing required columns: {', '.join(missing_columns)}"
             )
 
-        self.image_ids = df["image_id"].astype(str).tolist()
-        self.image_paths = [self.dataset_root / rel_path for rel_path in df["image_path"]]
+        self.image_ids = df[IMAGE_ID_COLUMN].astype(str).tolist()
+        self.image_paths = [self.dataset_root / rel_path for rel_path in df[IMAGE_PATH_COLUMN]]
         self.targets = torch.tensor(
             df["dice_score_mean"].to_numpy(dtype="float32"),
             dtype=torch.float32,
@@ -110,6 +114,21 @@ def get_transforms(
         "val": transforms.Compose(eval_ops),
         "test": transforms.Compose(eval_ops),
     }
+
+
+def _normalize_split_dataframe(df: pd.DataFrame) -> pd.DataFrame:
+    normalized = df.copy()
+    if IMAGE_FILENAME_COLUMN not in normalized.columns:
+        raise ValueError("Split file must contain an 'image' column.")
+
+    normalized[IMAGE_PATH_COLUMN] = normalized[IMAGE_FILENAME_COLUMN].map(
+        lambda image_name: f"images/{str(image_name).strip()}"
+    )
+    normalized[IMAGE_ID_COLUMN] = normalized[IMAGE_FILENAME_COLUMN].map(
+        lambda image_name: Path(str(image_name).strip()).stem
+    )
+
+    return normalized
 
 
 def resolve_dataset_layout(dataset_root: str | Path) -> dict[str, Path]:

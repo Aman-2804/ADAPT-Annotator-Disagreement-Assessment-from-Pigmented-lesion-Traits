@@ -42,9 +42,13 @@ Each split CSV must include these columns:
 
 | Column | Type | Meaning |
 |---|---|---|
-| `image_id` | string | Stable image identifier, typically the ISIC ID |
-| `image_path` | string | Relative path from dataset root to the image file |
+| `image` | string | Image filename stored under `data/images/`, for example `ISIC_0000001.jpg` |
 | `dice_score_mean` | float | Mean inter-annotator Dice score in `[0, 1]` |
+| `num_masks` | integer | Number of accepted masks/annotations for the image |
+| `malignancy` | string | Original malignancy label, for example `benign` or `malignant` |
+| `has_more_than_two_annots` | boolean-like | Whether the image has more than two annotations |
+| `is_malignant` | boolean-like | Binary malignancy indicator |
+| `dice_range` | string | Bucketed disagreement label such as `low`, `medium`, or `high` |
 
 ## Optional Columns
 
@@ -61,9 +65,9 @@ The training pipeline should not assume optional columns exist.
 ## CSV Example
 
 ```csv
-image_id,image_path,dice_score_mean,num_annotations
-ISIC_0000001,images/ISIC_0000001.jpg,0.8421,3
-ISIC_0000002,images/ISIC_0000002.jpg,0.4178,5
+image,dice_score_mean,num_masks,malignancy,has_more_than_two_annots,is_malignant,dice_range
+ISIC_0000001.jpg,0.8421,3,benign,False,False,high
+ISIC_0000002.jpg,0.4178,5,malignant,True,True,low
 ```
 
 ## Validation Rules

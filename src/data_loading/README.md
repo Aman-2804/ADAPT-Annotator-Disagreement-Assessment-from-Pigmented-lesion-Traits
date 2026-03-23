@@ -24,7 +24,15 @@ data/
     └── test.csv
 ```
 
-Required CSV columns: `image_id`, `image_path`, `dice_score_mean`
+Expected partition CSV columns:
+
+- `image`
+- `dice_score_mean`
+- `num_masks`
+- `malignancy`
+- `has_more_than_two_annots`
+- `is_malignant`
+- `dice_range`
 
 ## Setup
 
