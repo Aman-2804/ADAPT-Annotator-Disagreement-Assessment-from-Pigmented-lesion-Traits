@@ -187,7 +187,6 @@ data/
 datasets/
 raw_data/
 processed_data/
-src/data_loading/dataset/
 
 # Experiment notebooks and reports
 notebooks/.ipynb_checkpoints/
@@ -196,4 +195,5 @@ notebooks/.ipynb_checkpoints/
 # Training logs and caches
 logs/
 tensorboard/
+checkpoints/
 *.tmp

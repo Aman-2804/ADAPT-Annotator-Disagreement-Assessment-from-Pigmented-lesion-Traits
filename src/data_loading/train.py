@@ -1,26 +1,4 @@
-"""
-train.py
---------
-Training, validation, and test loop for ISIC dice-score regression.
-
-Loss
-----
-Weighted MSE + MAE:  L = α·MSE + (1-α)·MAE   (default α = 0.5)
-- MSE provides strong gradient signal for large errors.
-- MAE is more robust to the edge cases where dice_score_mean = 0.0
-  (images with no annotator agreement).
-- Sigmoid output keeps predictions in (0, 1), matching the target range.
-
-Usage
------
-# Single run
-python train.py --train_csv train.csv --val_csv val.csv --test_csv test.csv \
-                --img_dir dataset/images --backbone resnet50 --epochs 30
-
-# Hyperparameter search
-python train.py --train_csv train.csv --val_csv val.csv --test_csv test.csv \
-                --img_dir dataset/images --search --n_trials 12
-"""
+"""Training and evaluation loops for ADAPT image regression."""
 
 import argparse
 import copy
@@ -36,8 +14,12 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.utils.data import DataLoader
 
-from dataset import get_dataloaders
-from model import RegressionModel, BackboneName
+if __package__:
+    from .dataset import get_dataloaders
+    from .model import BackboneName, RegressionModel
+else:
+    from dataset import get_dataloaders
+    from model import BackboneName, RegressionModel
 
 
 # ---------------------------------------------------------------------------
@@ -103,10 +85,7 @@ def _run_epoch(
 # ---------------------------------------------------------------------------
 
 def train(
-    train_csv:    str,
-    val_csv:      str,
-    test_csv:     str,
-    img_dir:      str,
+    dataset_root: str,
     backbone:     BackboneName = "resnet50",
     epochs:       int   = 30,
     batch_size:   int   = 32,
@@ -134,9 +113,10 @@ def train(
     save_path.mkdir(parents=True, exist_ok=True)
 
     loaders = get_dataloaders(
-        train_csv=train_csv, val_csv=val_csv, test_csv=test_csv,
-        img_dir=img_dir, image_size=image_size,
-        batch_size=batch_size, num_workers=num_workers,
+        dataset_root=dataset_root,
+        image_size=image_size,
+        batch_size=batch_size,
+        num_workers=num_workers,
     )
 
     print(f"\nBackbone: {backbone}  |  device: {device}")
@@ -219,10 +199,7 @@ def train(
 # ---------------------------------------------------------------------------
 
 def hparam_search(
-    train_csv: str,
-    val_csv:   str,
-    test_csv:  str,
-    img_dir:   str,
+    dataset_root: str,
     n_trials:  int = 12,
     epochs_per_trial: int = 10,
 ) -> None:
@@ -246,8 +223,7 @@ def hparam_search(
         print(f"\n--- Trial {trial}/{n_trials}: {cfg} ---")
         try:
             history      = train(
-                train_csv=train_csv, val_csv=val_csv,
-                test_csv=test_csv,   img_dir=img_dir,
+                dataset_root=dataset_root,
                 epochs=epochs_per_trial,
                 save_dir=f"checkpoints/trial_{trial}",
                 **cfg,
@@ -290,10 +266,7 @@ def _set_backbone_grad(model: RegressionModel, requires_grad: bool) -> None:
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--train_csv",  required=True)
-    p.add_argument("--val_csv",    required=True)
-    p.add_argument("--test_csv",   required=True)
-    p.add_argument("--img_dir",    required=True)
+    p.add_argument("--dataset-root", required=True)
     p.add_argument("--backbone",   default="resnet50")
     p.add_argument("--epochs",     type=int,   default=30)
     p.add_argument("--batch_size", type=int,   default=32)
@@ -307,14 +280,12 @@ if __name__ == "__main__":
 
     if args.search:
         hparam_search(
-            train_csv=args.train_csv, val_csv=args.val_csv,
-            test_csv=args.test_csv,   img_dir=args.img_dir,
+            dataset_root=args.dataset_root,
             n_trials=args.n_trials,
         )
     else:
         train(
-            train_csv=args.train_csv, val_csv=args.val_csv,
-            test_csv=args.test_csv,   img_dir=args.img_dir,
+            dataset_root=args.dataset_root,
             backbone=args.backbone,   epochs=args.epochs,
             batch_size=args.batch_size, lr=args.lr,
             dropout=args.dropout,     alpha=args.alpha,
