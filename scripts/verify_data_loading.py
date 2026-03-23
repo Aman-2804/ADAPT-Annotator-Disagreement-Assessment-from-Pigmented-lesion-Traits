@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+
+"""Create a tiny synthetic dataset fixture and verify the data loader contract."""
+
+from __future__ import annotations
+
+import csv
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from src.data_loading.dataset import smoke_test
+
+
+SPLITS = ("train", "val", "test")
+
+
+def _write_image(path: Path, color: tuple[int, int, int]) -> None:
+    image = Image.new("RGB", (32, 32), color=color)
+    image.save(path)
+
+
+def _write_split_csv(path: Path, rows: list[dict[str, str]]) -> None:
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(
+            handle,
+            fieldnames=["image_id", "image_path", "dice_score_mean"],
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def build_fixture(dataset_root: Path) -> None:
+    images_dir = dataset_root / "images"
+    metadata_dir = dataset_root / "metadata"
+    images_dir.mkdir(parents=True, exist_ok=True)
+    metadata_dir.mkdir(parents=True, exist_ok=True)
+
+    colors = {
+        "train": [(255, 0, 0), (0, 255, 0)],
+        "val": [(0, 0, 255), (255, 255, 0)],
+        "test": [(255, 0, 255), (0, 255, 255)],
+    }
+
+    for split in SPLITS:
+        rows: list[dict[str, str]] = []
+        for index, color in enumerate(colors[split], start=1):
+            image_name = f"{split}_{index}.jpg"
+            _write_image(images_dir / image_name, color)
+            rows.append(
+                {
+                    "image_id": f"{split}_{index}",
+                    "image_path": f"images/{image_name}",
+                    "dice_score_mean": f"{0.2 * index:.2f}",
+                }
+            )
+        _write_split_csv(metadata_dir / f"{split}.csv", rows)
+
+
+def main() -> int:
+    temp_dir = Path(tempfile.mkdtemp(prefix="adapt-data-loader-"))
+    try:
+        build_fixture(temp_dir)
+        smoke_test(dataset_root=temp_dir, image_size=64, batch_size=2)
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
+
+    print("Synthetic data-loading verification passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

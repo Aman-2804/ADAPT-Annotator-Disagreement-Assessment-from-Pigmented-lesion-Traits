@@ -195,4 +195,5 @@ notebooks/.ipynb_checkpoints/
 # Training logs and caches
 logs/
 tensorboard/
+checkpoints/
 *.tmp
