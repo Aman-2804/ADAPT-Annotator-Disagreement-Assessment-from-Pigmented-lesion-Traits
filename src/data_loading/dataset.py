@@ -151,6 +151,25 @@ def resolve_dataset_layout(dataset_root: str | Path) -> dict[str, Path]:
     return split_paths
 
 
+def get_datasets(
+    dataset_root: str | Path,
+    image_size: int = 224,
+    augment_train: bool = True,
+) -> Dict[str, ISICRegressionDataset]:
+    """Build train, val, and test datasets from the documented dataset layout."""
+
+    split_paths = resolve_dataset_layout(dataset_root)
+    tfms = get_transforms(image_size=image_size, augment_train=augment_train)
+    return {
+        split: ISICRegressionDataset(
+            csv_path=csv_path,
+            dataset_root=dataset_root,
+            transform=tfms[split],
+        )
+        for split, csv_path in split_paths.items()
+    }
+
+
 def get_dataloaders(
     dataset_root: str | Path,
     image_size: int = 224,
@@ -162,17 +181,11 @@ def get_dataloaders(
 ) -> Dict[str, DataLoader]:
     """Build train, val, and test dataloaders from the documented dataset layout."""
 
-    split_paths = resolve_dataset_layout(dataset_root)
-    tfms = get_transforms(image_size=image_size, augment_train=augment_train)
-
-    datasets = {
-        split: ISICRegressionDataset(
-            csv_path=csv_path,
-            dataset_root=dataset_root,
-            transform=tfms[split],
-        )
-        for split, csv_path in split_paths.items()
-    }
+    datasets = get_datasets(
+        dataset_root=dataset_root,
+        image_size=image_size,
+        augment_train=augment_train,
+    )
 
     loaders: Dict[str, DataLoader] = {}
     for split, ds in datasets.items():
