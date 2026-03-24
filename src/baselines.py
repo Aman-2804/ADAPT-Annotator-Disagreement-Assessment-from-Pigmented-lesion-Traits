@@ -16,11 +16,12 @@ class SplitRow:
     image_id: str
     image_path: str
     target: float
-    num_annotations: float | None
+    annotation_count: float | None
 
 
 REQUIRED_COLUMNS = ("image", "dice_score_mean")
 SPLITS = ("train", "val", "test")
+COUNT_COLUMNS = ("num_masks", "num_annotations")
 
 
 def _resolve_dataset_path(dataset_root: Path, relative_path: str, split_path: Path) -> Path:
@@ -38,6 +39,25 @@ def _resolve_dataset_path(dataset_root: Path, relative_path: str, split_path: Pa
         ) from exc
 
     return resolved_path
+
+
+def _parse_annotation_count(
+    row: dict[str, str],
+    *,
+    split_path: Path,
+    line_number: int,
+) -> float | None:
+    for column_name in COUNT_COLUMNS:
+        raw_value = (row.get(column_name) or "").strip()
+        if not raw_value:
+            continue
+        try:
+            return float(raw_value)
+        except ValueError as exc:
+            raise ValueError(
+                f"{split_path}:{line_number} has invalid {column_name} '{raw_value}'"
+            ) from exc
+    return None
 
 
 def load_split_rows(dataset_root: Path, split_name: str) -> list[SplitRow]:
@@ -81,17 +101,11 @@ def load_split_rows(dataset_root: Path, split_name: str) -> list[SplitRow]:
                     f"{split_path}:{line_number} dice_score_mean outside [0, 1]: {target}"
                 )
 
-            num_annotations_raw = (row.get("num_annotations") or "").strip()
-            if num_annotations_raw:
-                try:
-                    num_annotations = float(num_annotations_raw)
-                except ValueError as exc:
-                    raise ValueError(
-                        f"{split_path}:{line_number} has invalid num_annotations "
-                        f"'{num_annotations_raw}'"
-                    ) from exc
-            else:
-                num_annotations = None
+            annotation_count = _parse_annotation_count(
+                row,
+                split_path=split_path,
+                line_number=line_number,
+            )
 
             _resolve_dataset_path(
                 dataset_root=dataset_root,
@@ -104,7 +118,7 @@ def load_split_rows(dataset_root: Path, split_name: str) -> list[SplitRow]:
                     image_id=image_id,
                     image_path=image_path,
                     target=target,
-                    num_annotations=num_annotations,
+                    annotation_count=annotation_count,
                 )
             )
 
@@ -124,8 +138,8 @@ def _row_features(row: SplitRow, dataset_root: Path) -> np.ndarray:
         raise FileNotFoundError(f"Missing image file referenced by split: {full_path}")
 
     file_size = float(full_path.stat().st_size)
-    num_annotations = row.num_annotations if row.num_annotations is not None else 0.0
-    return np.array([1.0, file_size, math.log1p(file_size), num_annotations], dtype=float)
+    annotation_count = row.annotation_count if row.annotation_count is not None else 0.0
+    return np.array([1.0, file_size, math.log1p(file_size), annotation_count], dtype=float)
 
 
 def build_feature_matrix(rows: list[SplitRow], dataset_root: Path) -> np.ndarray:
@@ -197,7 +211,7 @@ def run_baselines(dataset_root: Path, output_dir: Path) -> dict[str, object]:
                     "bias",
                     "image_file_size_bytes",
                     "log1p_image_file_size_bytes",
-                    "num_annotations_or_zero",
+                    "annotation_count_or_zero",
                 ],
                 "metrics_by_split": {},
             },
