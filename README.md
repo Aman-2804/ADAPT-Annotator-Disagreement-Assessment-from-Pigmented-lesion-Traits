@@ -107,13 +107,14 @@ Verify the baseline workflow on a synthetic fixture:
 python scripts/verify_baselines.py
 ```
 
-Train a CNN regressor:
+Train the ResNet regression pipeline:
 
 ```bash
 python -m src.data_loading.train \
   --dataset-root data \
   --backbone resnet50 \
-  --epochs 30
+  --epochs 30 \
+  --output-dir artifacts/training/resnet50
 ```
 
 Run hyperparameter search:
@@ -121,7 +122,13 @@ Run hyperparameter search:
 ```bash
 python -m src.data_loading.train \
   --dataset-root data \
-  --search --n_trials 12
+  --search --n-trials 12
+```
+
+Verify the training workflow on a synthetic fixture:
+
+```bash
+python scripts/verify_training_pipeline.py
 ```
 
 Run the target distribution audit:
@@ -139,7 +146,8 @@ Current outputs are written to these locations by default:
 - `artifacts/baselines/`: baseline metrics JSON and per-split prediction CSVs
   The lightweight regression baseline records `annotation_count_or_zero`, using
   `num_masks` when available and falling back to `num_annotations` for older manifests.
-- `checkpoints/`: best model checkpoints and training history JSON
+- `artifacts/training/<run-name>/`: checkpoint bundle, run config, epoch metrics CSV,
+  training history JSON, split prediction CSVs, and summary metrics JSON
 - `artifacts/analysis_distribution_audit/`: EDA tables, markdown summary, and figures
 
 ## Notes

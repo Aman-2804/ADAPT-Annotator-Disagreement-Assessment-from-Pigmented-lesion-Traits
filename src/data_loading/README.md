@@ -67,7 +67,8 @@ Train:
 python -m src.data_loading.train \
   --dataset-root data \
   --backbone resnet50 \
-  --epochs 30
+  --epochs 30 \
+  --output-dir artifacts/training/resnet50
 ```
 
 Hyperparameter search:
@@ -75,7 +76,13 @@ Hyperparameter search:
 ```bash
 python -m src.data_loading.train \
   --dataset-root data \
-  --search --n_trials 12
+  --search --n-trials 12
+```
+
+End-to-end synthetic verification:
+
+```bash
+python scripts/verify_training_pipeline.py
 ```
 
 Supported backbones: `resnet18`, `resnet50`, `efficientnet_b0`, `efficientnet_b2`, `convnext_tiny`, `vit_b_16`
@@ -87,8 +94,11 @@ Supported backbones: `resnet18`, `resnet50`, `efficientnet_b0`, `efficientnet_b2
 | `--dataset-root` | required | Dataset root containing `images/` and `partitions/` |
 | `--backbone` | `resnet50` | Backbone architecture |
 | `--epochs` | `30` | Max training epochs |
-| `--batch_size` | `32` | Batch size |
+| `--batch-size` | `32` | Batch size |
 | `--lr` | `3e-4` | Learning rate for full fine-tuning |
+| `--weight-decay` | `1e-4` | AdamW weight decay |
 | `--dropout` | `0.3` | Dropout before final linear layer |
 | `--alpha` | `0.5` | MSE weight in `alpha * MSE + (1 - alpha) * MAE` |
-| `--n_trials` | `12` | Number of trials for `--search` |
+| `--weights` | `imagenet` | Use pretrained ImageNet weights or `none` |
+| `--output-dir` | `artifacts/training/resnet50` | Artifact directory for one run |
+| `--n-trials` | `12` | Number of trials for `--search` |

@@ -9,7 +9,9 @@ __all__ = [
     "BackboneName",
     "ISICRegressionDataset",
     "RegressionModel",
+    "WeightSource",
     "build_model",
+    "get_datasets",
     "get_dataloaders",
     "get_transforms",
     "smoke_test",
@@ -17,11 +19,17 @@ __all__ = [
 
 
 def __getattr__(name: str) -> Any:
-    if name in {"ISICRegressionDataset", "get_dataloaders", "get_transforms", "smoke_test"}:
+    if name in {
+        "ISICRegressionDataset",
+        "get_datasets",
+        "get_dataloaders",
+        "get_transforms",
+        "smoke_test",
+    }:
         module = import_module(".dataset", __name__)
         return getattr(module, name)
 
-    if name in {"BackboneName", "RegressionModel", "build_model"}:
+    if name in {"BackboneName", "RegressionModel", "WeightSource", "build_model"}:
         module = import_module(".model", __name__)
         return getattr(module, name)
 
