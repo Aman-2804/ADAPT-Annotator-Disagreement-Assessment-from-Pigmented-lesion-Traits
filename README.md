@@ -101,6 +101,12 @@ Run baseline models:
 python -m src.run baselines --dataset-root data --output-dir artifacts/baselines
 ```
 
+Verify the baseline workflow on a synthetic fixture:
+
+```bash
+python scripts/verify_baselines.py
+```
+
 Train the ResNet regression pipeline:
 
 ```bash
@@ -138,6 +144,8 @@ python src/analysis_distribution_audit/AnalysisAudit.py \
 Current outputs are written to these locations by default:
 
 - `artifacts/baselines/`: baseline metrics JSON and per-split prediction CSVs
+  The lightweight regression baseline records `annotation_count_or_zero`, using
+  `num_masks` when available and falling back to `num_annotations` for older manifests.
 - `artifacts/training/<run-name>/`: checkpoint bundle, run config, epoch metrics CSV,
   training history JSON, split prediction CSVs, and summary metrics JSON
 - `artifacts/analysis_distribution_audit/`: EDA tables, markdown summary, and figures
