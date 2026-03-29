@@ -139,6 +139,28 @@ python src/analysis_distribution_audit/AnalysisAudit.py \
   --output-dir artifacts/analysis_distribution_audit
 ```
 
+### Explainability (stretch goal, issue #16)
+
+Grad-CAM overlays for **ResNet-18 / ResNet-50** checkpoints only (`best_checkpoint.pt` from training):
+
+```bash
+python scripts/explainability_gradcam.py \
+  --checkpoint artifacts/training/resnet50/best_checkpoint.pt \
+  --dataset-root data \
+  --split val \
+  --num-samples 5 \
+  --output-dir artifacts/explainability/gradcam_val \
+  --device cpu
+```
+
+Smoke test (synthetic data, no GPU required):
+
+```bash
+python scripts/verify_explainability.py
+```
+
+Details: [docs/explainability_stretch_goal.md](./docs/explainability_stretch_goal.md).
+
 ## Outputs
 
 Current outputs are written to these locations by default:
@@ -149,6 +171,7 @@ Current outputs are written to these locations by default:
 - `artifacts/training/<run-name>/`: checkpoint bundle, run config, epoch metrics CSV,
   training history JSON, split prediction CSVs, and summary metrics JSON
 - `artifacts/analysis_distribution_audit/`: EDA tables, markdown summary, and figures
+- `artifacts/explainability/`: Grad-CAM overlays and `examples_manifest.json` (created by you)
 
 ## Notes
 
