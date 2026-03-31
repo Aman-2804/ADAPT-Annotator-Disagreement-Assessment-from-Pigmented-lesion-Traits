@@ -364,7 +364,7 @@ def hparam_search(
     """Run a small random search over supported backbone and optimization settings."""
 
     search_space = {
-        "backbone": ["resnet50", "efficientnet_b0", "convnext_tiny"],
+        "backbone": ["resnet50", "efficientnet_b0", "efficientnet_b2", "convnext_tiny"],
         "lr": [1e-4, 3e-4, 1e-3],
         "dropout": [0.2, 0.3, 0.5],
         "alpha": [0.3, 0.5, 0.7],
@@ -373,14 +373,19 @@ def hparam_search(
     output_root = Path(output_root)
     output_root.mkdir(parents=True, exist_ok=True)
 
+    # EfficientNet-B2 was compound-scaled for 260 px; use native resolution per backbone.
+    _backbone_image_size: dict[str, int] = {"efficientnet_b2": 260}
+
     results: list[dict[str, Any]] = []
     for trial in range(1, n_trials + 1):
         config = {key: random.choice(values) for key, values in search_space.items()}
-        print(f"Trial {trial}/{n_trials}: {config}")
+        image_size = _backbone_image_size.get(config["backbone"], 224)
+        print(f"Trial {trial}/{n_trials}: {config} image_size={image_size}")
         try:
             summary = train(
                 dataset_root=dataset_root,
                 epochs=epochs_per_trial,
+                image_size=image_size,
                 output_dir=output_root / f"trial_{trial:02d}",
                 weight_source=weight_source,
                 **config,
@@ -549,7 +554,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--warmup-epochs", type=int, default=3)
     parser.add_argument("--patience", type=int, default=8)
     parser.add_argument("--device", default="auto")
-    parser.add_argument("--output-dir", type=Path, default=Path("artifacts/training/resnet50"))
+    parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--num-workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--weights", choices=("imagenet", "none"), default="imagenet")
@@ -564,12 +569,14 @@ def main() -> int:
     parser = _build_parser()
     args = parser.parse_args()
 
+    output_dir = args.output_dir or Path(f"artifacts/training/{args.backbone}")
+
     if args.search:
         hparam_search(
             dataset_root=args.dataset_root,
             n_trials=args.n_trials,
             epochs_per_trial=args.epochs_per_trial,
-            output_root=args.output_dir,
+            output_root=output_dir,
             weight_source=args.weights,
         )
         return 0
@@ -587,7 +594,7 @@ def main() -> int:
         warmup_epochs=args.warmup_epochs,
         patience=args.patience,
         device_str=args.device,
-        output_dir=args.output_dir,
+        output_dir=output_dir,
         num_workers=args.num_workers,
         seed=args.seed,
         weight_source=args.weights,
