@@ -37,7 +37,7 @@ def main() -> int:
             warmup_epochs=0,
             patience=1,
             device_str="cpu",
-            output_dir=output_dir,
+            output_dir=output_dir / "resnet18",
             num_workers=0,
             seed=123,
             weight_source="none",
@@ -55,15 +55,15 @@ def main() -> int:
             "training_history.json",
         )
         for relative_name in expected_files:
-            path = output_dir / relative_name
+            path = output_dir / "resnet18" / relative_name
             if not path.is_file():
                 raise AssertionError(f"Missing expected training artifact: {path}")
 
-        checkpoint = load_checkpoint(output_dir / "best_checkpoint.pt")
+        checkpoint = load_checkpoint(output_dir / "resnet18" / "best_checkpoint.pt")
         if checkpoint["model_config"]["backbone"] != "resnet18":
             raise AssertionError("Checkpoint did not preserve the model backbone.")
 
-        metrics_path = output_dir / "metrics_summary.json"
+        metrics_path = output_dir / "resnet18" / "metrics_summary.json"
         metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
         for split_name in ("train", "val", "test"):
             if split_name not in metrics["metrics_by_split"]:

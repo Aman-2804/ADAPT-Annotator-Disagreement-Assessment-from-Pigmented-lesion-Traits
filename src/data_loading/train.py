@@ -107,7 +107,6 @@ def train(
     dataset_root = Path(dataset_root).resolve()
     output_dir = Path(output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-
     _set_seed(seed)
     device = _get_device(device_str)
 
@@ -373,13 +372,17 @@ def hparam_search(
     output_root = Path(output_root)
     output_root.mkdir(parents=True, exist_ok=True)
 
-    # EfficientNet-B2 was compound-scaled for 260 px; use native resolution per backbone.
-    _backbone_image_size: dict[str, int] = {"efficientnet_b2": 260}
+    backbone_image_sizes: dict[str, list[int]] = {
+        "resnet50": [224],
+        "efficientnet_b0": [224],
+        "efficientnet_b2": [224, 256, 288],
+        "convnext_tiny": [224],
+    }
 
     results: list[dict[str, Any]] = []
     for trial in range(1, n_trials + 1):
         config = {key: random.choice(values) for key, values in search_space.items()}
-        image_size = _backbone_image_size.get(config["backbone"], 224)
+        image_size = random.choice(backbone_image_sizes[config["backbone"]])
         print(f"Trial {trial}/{n_trials}: {config} image_size={image_size}")
         try:
             summary = train(
@@ -393,13 +396,19 @@ def hparam_search(
             results.append(
                 {
                     "trial": trial,
-                    "config": config,
+                    "config": {**config, "image_size": image_size},
                     "best_val_mse": summary["metrics_by_split"]["val"]["mse"],
                     "output_dir": str((output_root / f"trial_{trial:02d}").resolve()),
                 }
             )
         except Exception as exc:
-            results.append({"trial": trial, "config": config, "error": str(exc)})
+            results.append(
+                {
+                    "trial": trial,
+                    "config": {**config, "image_size": image_size},
+                    "error": str(exc),
+                }
+            )
 
     successful_results = [result for result in results if "best_val_mse" in result]
     successful_results.sort(key=lambda result: result["best_val_mse"])
