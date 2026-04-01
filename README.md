@@ -169,6 +169,7 @@ python src/analysis_distribution_audit/stratified_report.py \
   --dataset-root data \
   --output-dir artifacts/analysis_stratified_report
 ```
+
 ## Outputs
 
 Current outputs are written to these locations by default:
