@@ -139,6 +139,15 @@ python src/analysis_distribution_audit/AnalysisAudit.py \
   --output-dir artifacts/analysis_distribution_audit
 ```
 
+Generate stratified report assets from prediction CSVs:
+
+```bash
+python src/analysis_distribution_audit/stratified_report.py \
+  --predictions "artifacts/training/resnet50/predictions_*.csv" \
+  --dataset-root data \
+  --output-dir artifacts/analysis_stratified_report
+```
+
 ## Outputs
 
 Current outputs are written to these locations by default:
@@ -149,6 +158,8 @@ Current outputs are written to these locations by default:
 - `artifacts/training/<run-name>/`: checkpoint bundle, run config, epoch metrics CSV,
   training history JSON, split prediction CSVs, and summary metrics JSON
 - `artifacts/analysis_distribution_audit/`: EDA tables, markdown summary, and figures
+- `artifacts/analysis_stratified_report/`: stratified metrics by disagreement bucket,
+  predicted-vs-true scatter plots, qualitative examples, and figure notes
 
 ## Notes
 
