@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import copy
-import csv
 import json
 import random
 import time
@@ -22,9 +21,14 @@ from torch.utils.data import DataLoader
 if __package__:
     from .dataset import ISICRegressionDataset, get_datasets, get_dataloaders
     from .model import BackboneName, RegressionModel, WeightSource
+    from ..evaluate import compute_metrics, write_predictions_csv, PredictionRecord
 else:
     from dataset import ISICRegressionDataset, get_datasets, get_dataloaders
     from model import BackboneName, RegressionModel, WeightSource
+    import sys
+    import pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+    from evaluate import compute_metrics, write_predictions_csv, PredictionRecord
 
 
 class MSEMAELoss(nn.Module):
@@ -284,12 +288,21 @@ def train(
     prediction_files: dict[str, str] = {}
     for split_name, loader in eval_loaders.items():
         predictions = _predict_split(model=model, loader=loader, device=device)
-        metrics_by_split[split_name] = _evaluate_predictions(
+        metrics_by_split[split_name] = compute_metrics(
             predictions["targets"],
             predictions["predictions"],
         )
+        records = [
+            PredictionRecord(img_id, img_path, tgt, pred)
+            for img_id, img_path, tgt, pred in zip(
+                predictions["image_ids"],
+                predictions["image_paths"],
+                predictions["targets"],
+                predictions["predictions"],
+            )
+        ]
         prediction_path = output_dir / f"predictions_{split_name}.csv"
-        _write_predictions(prediction_path, predictions)
+        write_predictions_csv(prediction_path, records)
         prediction_files[split_name] = str(prediction_path)
 
     checkpoint_payload = {
@@ -457,47 +470,8 @@ def _predict_split(
     return prediction_rows
 
 
-def _evaluate_predictions(targets: list[float], predictions: list[float]) -> dict[str, float]:
-    y_true = np.array(targets, dtype=float)
-    y_pred = np.array(predictions, dtype=float)
-    mse = float(np.mean((y_true - y_pred) ** 2))
-    mae = float(np.mean(np.abs(y_true - y_pred)))
-    rmse = float(np.sqrt(mse))
-
-    if len(y_true) < 2:
-        pearson_r = float("nan")
-    else:
-        y_true_std = float(np.std(y_true))
-        y_pred_std = float(np.std(y_pred))
-        if y_true_std == 0.0 or y_pred_std == 0.0:
-            pearson_r = float("nan")
-        else:
-            pearson_r = float(np.corrcoef(y_true, y_pred)[0, 1])
-
-    return {"mse": mse, "mae": mae, "rmse": rmse, "pearson_r": pearson_r}
-
-
-def _write_predictions(path: Path, rows: dict[str, list[Any]]) -> None:
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["image_id", "image_path", "target", "prediction"])
-        for image_id, image_path, target, prediction in zip(
-            rows["image_ids"],
-            rows["image_paths"],
-            rows["targets"],
-            rows["predictions"],
-        ):
-            writer.writerow(
-                [
-                    image_id,
-                    image_path,
-                    f"{float(target):.6f}",
-                    f"{float(prediction):.6f}",
-                ]
-            )
-
-
 def _write_epoch_metrics(path: Path, rows: list[dict[str, Any]]) -> None:
+    import csv
     with path.open("w", encoding="utf-8", newline="") as handle:
         fieldnames = [
             "epoch",
