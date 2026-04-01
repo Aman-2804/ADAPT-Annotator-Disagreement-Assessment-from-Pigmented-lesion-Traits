@@ -161,6 +161,14 @@ python scripts/verify_explainability.py
 
 Details: [docs/explainability_stretch_goal.md](./docs/explainability_stretch_goal.md).
 
+Generate stratified report assets from prediction CSVs:
+
+```bash
+python src/analysis_distribution_audit/stratified_report.py \
+  --predictions "artifacts/training/resnet50/predictions_*.csv" \
+  --dataset-root data \
+  --output-dir artifacts/analysis_stratified_report
+```
 ## Outputs
 
 Current outputs are written to these locations by default:
@@ -172,6 +180,8 @@ Current outputs are written to these locations by default:
   training history JSON, split prediction CSVs, and summary metrics JSON
 - `artifacts/analysis_distribution_audit/`: EDA tables, markdown summary, and figures
 - `artifacts/explainability/`: Grad-CAM overlays and `examples_manifest.json` (created by you)
+- `artifacts/analysis_stratified_report/`: stratified metrics by disagreement bucket,
+  predicted-vs-true scatter plots, qualitative examples, and figure notes
 
 ## Notes
 
