@@ -10,6 +10,11 @@ from pathlib import Path
 
 import numpy as np
 
+if __package__:
+    from .evaluate import compute_metrics, write_predictions_csv, PredictionRecord
+else:
+    from evaluate import compute_metrics, write_predictions_csv, PredictionRecord
+
 
 @dataclass
 class SplitRow:
@@ -158,33 +163,6 @@ def predict_linear(x_matrix: np.ndarray, coefficients: np.ndarray) -> np.ndarray
     return np.clip(predictions, 0.0, 1.0)
 
 
-def evaluate(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
-    mse = float(np.mean((y_true - y_pred) ** 2))
-    mae = float(np.mean(np.abs(y_true - y_pred)))
-    rmse = float(np.sqrt(mse))
-
-    if len(y_true) < 2:
-        pearson_r = float("nan")
-    else:
-        y_true_std = float(np.std(y_true))
-        y_pred_std = float(np.std(y_pred))
-        if y_true_std == 0.0 or y_pred_std == 0.0:
-            pearson_r = float("nan")
-        else:
-            pearson_r = float(np.corrcoef(y_true, y_pred)[0, 1])
-
-    return {"mse": mse, "mae": mae, "rmse": rmse, "pearson_r": pearson_r}
-
-
-def write_predictions(path: Path, rows: list[SplitRow], predictions: np.ndarray) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["image_id", "image_path", "target", "prediction"])
-        for row, pred in zip(rows, predictions):
-            writer.writerow([row.image_id, row.image_path, f"{row.target:.6f}", f"{pred:.6f}"])
-
-
 def run_baselines(dataset_root: Path, output_dir: Path) -> dict[str, object]:
     split_rows: dict[str, list[SplitRow]] = {
         split_name: load_split_rows(dataset_root=dataset_root, split_name=split_name)
@@ -227,8 +205,8 @@ def run_baselines(dataset_root: Path, output_dir: Path) -> dict[str, object]:
             coefficients=coefficients,
         )
 
-        constant_metrics = evaluate(y_true=y_true, y_pred=constant_preds)
-        linear_metrics = evaluate(y_true=y_true, y_pred=linear_preds)
+        constant_metrics = compute_metrics(y_true=y_true, y_pred=constant_preds)
+        linear_metrics = compute_metrics(y_true=y_true, y_pred=linear_preds)
 
         metrics_report["models"]["constant_mean"]["metrics_by_split"][split_name] = (
             constant_metrics
@@ -237,15 +215,19 @@ def run_baselines(dataset_root: Path, output_dir: Path) -> dict[str, object]:
             split_name
         ] = linear_metrics
 
-        write_predictions(
+        write_predictions_csv(
             path=output_dir / f"predictions_constant_mean_{split_name}.csv",
-            rows=rows,
-            predictions=constant_preds,
+            records=[
+                PredictionRecord(r.image_id, r.image_path, r.target, float(p))
+                for r, p in zip(rows, constant_preds)
+            ],
         )
-        write_predictions(
+        write_predictions_csv(
             path=output_dir / f"predictions_linear_filesize_regression_{split_name}.csv",
-            rows=rows,
-            predictions=linear_preds,
+            records=[
+                PredictionRecord(r.image_id, r.image_path, r.target, float(p))
+                for r, p in zip(rows, linear_preds)
+            ],
         )
 
     with (output_dir / "baseline_metrics.json").open("w", encoding="utf-8") as handle:
