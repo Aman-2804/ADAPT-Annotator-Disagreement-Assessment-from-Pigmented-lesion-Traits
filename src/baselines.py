@@ -10,7 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
-from evaluate import compute_metrics, write_predictions_csv, PredictionRecord
+if __package__:
+    from .evaluate import compute_metrics, write_predictions_csv, PredictionRecord
+else:
+    from evaluate import compute_metrics, write_predictions_csv, PredictionRecord
 
 
 @dataclass
