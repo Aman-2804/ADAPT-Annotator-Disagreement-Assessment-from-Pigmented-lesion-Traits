@@ -16,12 +16,21 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 from typing import Callable, Dict, Optional
+import warnings
 
 import pandas as pd
 from PIL import Image
 
 import torch
 from torch.utils.data import DataLoader, Dataset
+
+# The project uses PIL-based image loading rather than torchvision.io, so this
+# warning is noise for our normal training and evaluation paths on some macOS envs.
+warnings.filterwarnings(
+    "ignore",
+    message=r"Failed to load image Python extension",
+    module=r"torchvision\.io\.image",
+)
 from torchvision import transforms
 
 

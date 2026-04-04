@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+import warnings
 
 import torch
 import torch.nn as nn
+
+warnings.filterwarnings(
+    "ignore",
+    message=r"Failed to load image Python extension",
+    module=r"torchvision\.io\.image",
+)
 from torchvision import models
 from torchvision.models import (
     ConvNeXt_Tiny_Weights,
@@ -126,4 +133,3 @@ class RegressionModel(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net(x).squeeze(1)
-

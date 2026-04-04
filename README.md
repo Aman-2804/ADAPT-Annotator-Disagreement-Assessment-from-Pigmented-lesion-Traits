@@ -56,6 +56,26 @@ python3 -m src.run --help
 That keeps training, evaluation, and baseline runs on one stable CLI instead of
 mixing internal module paths.
 
+## Optional Gradio UI
+
+If you want a browser-based front end for the existing workflow, launch the
+optional Gradio app:
+
+```bash
+python3 scripts/run_gradio_app.py
+```
+
+The UI wraps the same project operations already documented below:
+
+- dataset validation
+- baseline runs
+- model training
+- hyperparameter search
+- evaluation from a run directory or saved prediction CSVs
+
+The CLI remains the reproducible source of truth. The Gradio app is just a
+convenience layer on top.
+
 ## Dataset Layout
 
 Local data is expected under `data/` and should not be committed:
