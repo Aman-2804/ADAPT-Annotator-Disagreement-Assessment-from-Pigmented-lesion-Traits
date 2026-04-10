@@ -67,6 +67,7 @@ python3 scripts/run_gradio_app.py
 
 The UI wraps the same project operations already documented below:
 
+- single-image inference from a saved `best_checkpoint.pt`
 - dataset validation
 - baseline runs
 - model training
@@ -75,6 +76,11 @@ The UI wraps the same project operations already documented below:
 
 The CLI remains the reproducible source of truth. The Gradio app is just a
 convenience layer on top.
+
+The new inference tab is the end-user entrypoint: upload a dermoscopy image,
+choose a trained checkpoint, and the app returns the predicted
+`dice_score_mean` (expected annotator agreement) plus the complementary
+disagreement risk. This is a model-usage interface, not a diagnostic claim.
 
 ## Dataset Layout
 

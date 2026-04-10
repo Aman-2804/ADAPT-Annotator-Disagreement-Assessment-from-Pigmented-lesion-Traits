@@ -11,11 +11,13 @@ from typing import Any
 
 import gradio as gr
 import pandas as pd
+from PIL import Image
 
 from src.run import (
     _metrics_from_prediction_files,
     _resolve_prediction_files_from_run_dir,
 )
+from src.inference import predict_single_image
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATASET_ROOT = REPO_ROOT / "data"
@@ -60,6 +62,61 @@ def _metrics_table(metrics_by_split: dict[str, dict[str, float]]) -> pd.DataFram
 
 def _empty_dataframe(*columns: str) -> pd.DataFrame:
     return pd.DataFrame(columns=list(columns))
+
+
+def _prediction_summary_markdown(result: dict[str, Any]) -> str:
+    agreement = result["agreement_score"]
+    risk = result["disagreement_risk"]
+    metrics = result.get("best_val_metrics", {})
+    val_mse = metrics.get("mse")
+    val_mae = metrics.get("mae")
+
+    metric_line = ""
+    if val_mse is not None and val_mae is not None:
+        metric_line = (
+            f"\nValidation reference: MSE `{val_mse:.4f}`, "
+            f"MAE `{val_mae:.4f}` at best epoch `{result['best_epoch']}`."
+        )
+
+    return (
+        "## Prediction Summary\n\n"
+        f"Predicted annotator agreement: `{agreement:.3f}`\n\n"
+        f"Inferred disagreement risk: `{risk:.3f}` ({result['risk_label']})\n\n"
+        f"Interpretation: {result['agreement_label']}.{metric_line}\n\n"
+        "This score reflects expected inter-annotator consistency on the lesion image. "
+        "It is not a malignancy diagnosis."
+    )
+
+
+def run_single_image_inference(
+    image: Image.Image | None,
+    checkpoint_path: str,
+    device: str,
+) -> tuple[str, pd.DataFrame, str]:
+    if image is None:
+        raise gr.Error("Upload a skin lesion image before running inference.")
+    if not checkpoint_path.strip():
+        raise gr.Error("Provide a trained ADAPT checkpoint path.")
+
+    result = predict_single_image(
+        image=image,
+        checkpoint_path=_resolve_path(checkpoint_path),
+        device_str=device,
+    )
+    prediction_table = pd.DataFrame(
+        [
+            {
+                "agreement_score": result["agreement_score"],
+                "disagreement_risk": result["disagreement_risk"],
+                "agreement_label": result["agreement_label"],
+                "risk_label": result["risk_label"],
+                "backbone": result["backbone"],
+                "image_size": result["image_size"],
+                "device": result["device"],
+            }
+        ]
+    )
+    return _prediction_summary_markdown(result), prediction_table, _json_block(result)
 
 
 def _stream_command(
@@ -354,9 +411,43 @@ def build_demo() -> gr.Blocks:
             # ADAPT Workflow UI
 
             This Gradio app wraps the existing ADAPT validation, baseline, training,
-            hyperparameter search, and evaluation workflows.
+            hyperparameter search, evaluation workflows, and single-image inference.
             """
         )
+
+        with gr.Tab("Predict From Image"):
+            gr.Markdown(
+                """
+                Upload a dermoscopy image and point the app at a trained
+                `best_checkpoint.pt` file to estimate expected annotator agreement.
+                """
+            )
+            with gr.Row():
+                predict_image = gr.Image(
+                    label="Skin lesion image",
+                    type="pil",
+                )
+                with gr.Column():
+                    predict_checkpoint = gr.Textbox(
+                        label="Checkpoint path",
+                        value=str(REPO_ROOT / "artifacts/training/resnet50/best_checkpoint.pt"),
+                    )
+                    predict_device = gr.Dropdown(
+                        label="Device",
+                        choices=["auto", "cpu", "cuda", "mps"],
+                        value="auto",
+                    )
+                    predict_button = gr.Button("Run prediction")
+
+            predict_summary = gr.Markdown()
+            predict_table = gr.Dataframe(label="Prediction details", interactive=False)
+            predict_json = gr.Code(label="Raw prediction payload", language="json")
+
+            predict_button.click(
+                run_single_image_inference,
+                inputs=[predict_image, predict_checkpoint, predict_device],
+                outputs=[predict_summary, predict_table, predict_json],
+            )
 
         with gr.Tab("Validate Dataset"):
             validate_dataset_root = gr.Textbox(
